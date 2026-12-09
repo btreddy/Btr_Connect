@@ -39,10 +39,16 @@ const defaultSpeakers = data.speakers as Speaker[];
 const defaultSchedule = data.schedule as ScheduleItem[];
 let remainingCapacity = event.maxCapacity;
 
-function createImagePlaceholder(): HTMLDivElement {
+function createImagePlaceholder(speakerName: string): HTMLDivElement {
   const placeholder = document.createElement("div");
   placeholder.className = "speaker-card__img speaker-card__img--placeholder";
   placeholder.setAttribute("aria-hidden", "true");
+
+  const avatar = document.createElement("div");
+  avatar.className = "speaker-card__avatar";
+  avatar.textContent = speakerName.trim().charAt(0).toUpperCase() || "?";
+
+  placeholder.append(avatar);
   return placeholder;
 }
 
@@ -105,11 +111,11 @@ function renderSpeakers(items: Speaker[]): void {
       img.alt = speakerName;
       img.loading = "lazy";
       img.addEventListener("error", () => {
-        img.replaceWith(createImagePlaceholder());
+        img.replaceWith(createImagePlaceholder(speakerName));
       });
       card.append(img);
     } else {
-      card.append(createImagePlaceholder());
+      card.append(createImagePlaceholder(speakerName));
     }
 
     const body = document.createElement("div");
