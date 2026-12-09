@@ -12,23 +12,29 @@ interface ScheduleItem {
   title: string;
 }
 
+interface DynamicDataResponse {
+  speakers?: Speaker[];
+  agenda?: ScheduleItem[];
+  schedule?: ScheduleItem[];
+}
+
 interface RsvpResponse {
   status?: string;
   message?: string;
 }
 
-const RSVP_API_URL =
+const API_URL =
   "https://script.google.com/macros/s/AKfycbyAEe2sY3UdN7ivSQN8_3H2rzq8S21KWUGN8OCaG9euvHOY93IT5f0Wc0hodV683Bcl/exec";
 const event = data.event;
-const speakers = data.speakers as Speaker[];
-const schedule = data.schedule as ScheduleItem[];
+const defaultSpeakers = data.speakers as Speaker[];
+const defaultSchedule = data.schedule as ScheduleItem[];
 let remainingCapacity = event.maxCapacity;
 
-function renderSchedule(): void {
+function renderSchedule(items: ScheduleItem[]): void {
   const list = document.getElementById("schedule-list");
   if (!list) return;
   list.replaceChildren();
-  for (const item of schedule) {
+  for (const item of items) {
     const li = document.createElement("li");
     li.className = "timeline__item";
     li.dataset.testid = "schedule-item";
@@ -46,18 +52,18 @@ function renderSchedule(): void {
   }
 }
 
-function renderSpeakers(): void {
+function renderSpeakers(items: Speaker[]): void {
   const grid = document.getElementById("speakers-grid");
   if (!grid) return;
   grid.replaceChildren();
-  for (const speaker of speakers) {
+  for (const speaker of items) {
     const card = document.createElement("article");
     card.className = "speaker-card";
     card.dataset.testid = "speaker-card";
 
     const img = document.createElement("img");
     img.className = "speaker-card__img";
-    img.src = speaker.image;
+    img.src = speaker.image || "";
     img.alt = speaker.name;
     img.loading = "lazy";
     img.addEventListener("error", () => {
@@ -78,6 +84,28 @@ function renderSpeakers(): void {
     body.append(name, title);
     card.append(img, body);
     grid.appendChild(card);
+  }
+}
+
+async function loadDynamicData(): Promise<void> {
+  try {
+    const response = await fetch(API_URL, { method: "GET" });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const payload = (await response.json()) as DynamicDataResponse;
+    const agendaItems = Array.isArray(payload.agenda) ? payload.agenda : payload.schedule;
+
+    if (!Array.isArray(payload.speakers) || !Array.isArray(agendaItems)) {
+      throw new Error("Invalid dynamic data payload");
+    }
+
+    renderSpeakers(payload.speakers);
+    renderSchedule(agendaItems);
+  } catch {
+    renderSpeakers(defaultSpeakers);
+    renderSchedule(defaultSchedule);
   }
 }
 
@@ -182,7 +210,7 @@ function setupRsvpForm(): void {
     }
 
     try {
-      const response = await fetch(RSVP_API_URL, {
+      const response = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ name, email, tier }),
@@ -220,8 +248,7 @@ function init(): void {
   const eventName = document.querySelector<HTMLElement>('[data-testid="event-name"]');
   if (eventName) eventName.textContent = event.name;
 
-  renderSchedule();
-  renderSpeakers();
+  void loadDynamicData();
   startCountdown();
   updateCapacity();
   setupRsvpForm();
