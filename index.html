@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      name="description"
+      content="BTR Connect India — a vibrant corporate networking event in Mumbai."
+    />
+    <title>BTR Connect India</title>
+  </head>
+  <body>
+    <div id="app-root" data-testid="app-root">
+      <header class="nav" data-testid="navbar">
+        <nav class="nav__inner container" aria-label="Primary">
+          <a class="nav__brand" href="#top">BTR<span>Connect</span></a>
+          <input type="checkbox" id="nav-toggle" class="nav__toggle" />
+          <label for="nav-toggle" class="nav__burger" aria-label="Toggle navigation">
+            <span></span><span></span><span></span>
+          </label>
+          <ul class="nav__links">
+            <li><a data-testid="nav-link-schedule" href="#schedule">Schedule</a></li>
+            <li><a data-testid="nav-link-speakers" href="#speakers">Speakers</a></li>
+            <li><a data-testid="nav-link-venue" href="#venue">Venue</a></li>
+            <li><a data-testid="nav-link-rsvp" href="#rsvp">RSVP</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main>
+        <section id="top" class="hero">
+          <div class="hero__glow"></div>
+          <div class="container hero__content">
+            <p class="hero__eyebrow">Corporate Networking · India</p>
+            <h1 class="hero__title" data-testid="event-name">BTR Connect India</h1>
+            <p class="hero__meta">
+              <span data-testid="event-date">15 November 2026</span>
+              <span class="dot">•</span>
+              <span data-testid="event-location">The Grand Hyatt, Mumbai</span>
+            </p>
+
+            <div class="countdown" aria-live="polite">
+              <div class="countdown__label">Event starts in</div>
+              <div class="countdown__timer" data-testid="countdown-timer">--:--:--:--</div>
+            </div>
+
+            <a class="btn btn--primary hero__cta" href="#rsvp">Reserve your spot</a>
+          </div>
+        </section>
+
+        <section id="schedule" class="section">
+          <div class="container">
+            <header class="section__head">
+              <h2 class="section__title">Schedule</h2>
+              <p class="section__sub">A full day of ideas, conversations, and connections.</p>
+            </header>
+            <ol class="timeline" id="schedule-list" data-testid="schedule-list"></ol>
+          </div>
+        </section>
+
+        <section id="speakers" class="section section--alt">
+          <div class="container">
+            <header class="section__head">
+              <h2 class="section__title">Speakers</h2>
+              <p class="section__sub">Meet the minds shaping the future of business.</p>
+            </header>
+            <div class="speakers" id="speakers-grid" data-testid="speakers-grid"></div>
+          </div>
+        </section>
+
+        <section id="venue" class="section">
+          <div class="container">
+            <header class="section__head">
+              <h2 class="section__title">Venue</h2>
+              <p class="section__sub">The Grand Hyatt, Mumbai</p>
+            </header>
+            <div class="venue">
+              <div class="venue__map" data-testid="venue-map" role="img" aria-label="Map placeholder">
+                <span>Map coming soon</span>
+              </div>
+              <div class="venue__info">
+                <h3>The Grand Hyatt, Mumbai</h3>
+                <p>Bandra Kurla Complex, Bandra East,<br />Mumbai, Maharashtra 400051</p>
+                <p class="venue__note">Doors open at 9:30 AM · Valet parking available.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tickets" class="section section--alt">
+          <div class="container">
+            <header class="section__head">
+              <h2 class="section__title">Tickets &amp; Capacity</h2>
+              <p class="section__sub">Spots are limited. Grab yours before they're gone.</p>
+            </header>
+            <div class="capacity" data-testid="ticket-capacity">
+              <div class="capacity__bar">
+                <div class="capacity__fill" id="capacity-fill"></div>
+              </div>
+              <p class="capacity__text" data-testid="ticket-capacity-text">Loading capacity…</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="rsvp" class="section">
+          <div class="container rsvp">
+            <header class="section__head">
+              <h2 class="section__title">RSVP</h2>
+              <p class="section__sub">Secure your seat at BTR Connect India.</p>
+            </header>
+
+            <form class="rsvp__form" id="rsvp-form" data-testid="rsvp-form" novalidate>
+              <div class="field">
+                <label for="rsvp-name">Full name</label>
+                <input
+                  type="text"
+                  id="rsvp-name"
+                  name="name"
+                  data-testid="input-rsvp-name"
+                  placeholder="Your name"
+                  autocomplete="name"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="rsvp-email">Email address</label>
+                <input
+                  type="email"
+                  id="rsvp-email"
+                  name="email"
+                  data-testid="input-rsvp-email"
+                  placeholder="you@company.com"
+                  autocomplete="email"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="rsvp-tier">Ticket tier</label>
+                <select id="rsvp-tier" name="tier" data-testid="select-ticket-tier" required>
+                  <option value="General Admission">General Admission</option>
+                  <option value="VIP Business">VIP Business</option>
+                </select>
+              </div>
+              <p class="form__error" id="rsvp-error" data-testid="rsvp-error" role="alert" hidden></p>
+              <button type="submit" class="btn btn--primary btn--block" data-testid="btn-submit-rsvp">
+                Confirm RSVP
+              </button>
+            </form>
+
+            <div class="rsvp__success" id="rsvp-success" data-testid="rsvp-success" hidden>
+              <div class="rsvp__check">✓</div>
+              <h3>You're in!</h3>
+              <p id="rsvp-success-message">Your seat has been reserved. See you in Mumbai.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div class="container">
+          <p>© 2026 BTR Connect. Built for great conversations.</p>
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

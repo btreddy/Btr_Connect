@@ -1,0 +1,22 @@
+{
+  "event": {
+    "name": "BTR Connect India",
+    "date": "2026-11-15T10:00:00Z",
+    "location": "The Grand Hyatt, Mumbai",
+    "maxCapacity": 100,
+    "tickets": ["General Admission", "VIP Business"]
+  },
+  "speakers": [
+    { "name": "Ananya Sharma", "title": "CEO, TechGrowth", "image": "https://via.placeholder.com/150" },
+    { "name": "Rohan Mehta", "title": "VP Engineering, Nexus Labs", "image": "https://via.placeholder.com/150" },
+    { "name": "Priya Nair", "title": "Founder, BrightEdge", "image": "https://via.placeholder.com/150" },
+    { "name": "Arjun Kapoor", "title": "Head of Design, Forma", "image": "https://via.placeholder.com/150" }
+  ],
+  "schedule": [
+    { "time": "10:00 AM", "title": "Opening Keynote" },
+    { "time": "11:30 AM", "title": "Scaling Product Teams" },
+    { "time": "01:00 PM", "title": "Networking Lunch" },
+    { "time": "02:30 PM", "title": "Panel: The Future of Work" },
+    { "time": "04:00 PM", "title": "Closing & Wrap-up" }
+  ]
+}
