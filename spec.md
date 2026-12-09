@@ -35,3 +35,15 @@ A vibrant, responsive one-page event site for a corporate networking event in In
     { "time": "10:00 AM", "title": "Opening Keynote" }
   ]
 }
+## 6. Feature 2: Google Sheets Integration
+
+### Behaviour (F2)
+- The RSVP form no longer saves to `localStorage`. It must send a POST request to the Google Apps Script URL.
+- **CORS Workaround:** The `fetch` request must use `Content-Type: text/plain;charset=utf-8` to avoid the browser triggering a preflight `OPTIONS` request, which Google Apps Script blocks.
+- **Loading State:** While fetching, `btn-submit-rsvp` must be disabled and show "Submitting...".
+- **Success:** If the API returns `{"status":"success"}`, hide the form, show `rsvp-success`, and decrement the local capacity UI.
+- **Error Handling:** If the API returns `{"status":"error"}` (e.g., duplicate email or sold out) OR if the network fails, show `rsvp-error` with the API's message (or a generic network error).
+
+### Must never happen (F2)
+1. Do not save RSVPs to `localStorage` anymore. The Google Sheet is the single source of truth.
+2. Do not use `application/json` as the Content-Type header for the fetch request.

@@ -30,11 +30,23 @@ def main():
         cap_text = page.inner_text('[data-testid="ticket-capacity-text"]')
         check("100" in cap_text, "capacity shows total seats")
 
-        print("[4] RSVP Flow")
+                print("[4] RSVP Flow (API Mock)")
+        
+        # Intercept the request and mock a success response
+        page.route("**/macros/s/**", lambda route: route.fulfill(
+            status=200,
+            content_type="application/json",
+            body='{"status":"success"}'
+        ))
+        
         page.fill('[data-testid="input-rsvp-name"]', "Test User")
         page.fill('[data-testid="input-rsvp-email"]', "test@example.com")
         page.select_option('[data-testid="select-ticket-tier"]', "VIP Business")
         page.click('[data-testid="btn-submit-rsvp"]')
+        
+        page.wait_for_selector('[data-testid="rsvp-success"]')
+        check(True, "success message shown after API mock")
+        check("99" in page.inner_text('[data-testid="ticket-capacity-text"]'), "capacity decremented to 99")
         
         page.wait_for_selector('[data-testid="rsvp-success"]')
         check(True, "success message shown")
