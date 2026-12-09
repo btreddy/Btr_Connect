@@ -30,7 +30,7 @@ def main():
         cap_text = page.inner_text('[data-testid="ticket-capacity-text"]')
         check("100" in cap_text, "capacity shows total seats")
 
-                print("[4] RSVP Flow (API Mock)")
+        print("[4] RSVP Flow (API Mock)")
         
         # Intercept the request and mock a success response
         page.route("**/macros/s/**", lambda route: route.fulfill(
