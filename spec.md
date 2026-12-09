@@ -54,3 +54,6 @@ A vibrant, responsive one-page event site for a corporate networking event in In
 - On page load, the frontend must call a `GET` request to the Google Apps Script URL.
 - Populate the `#speakers` section and `#schedule` section dynamically using this data.
 - If the API call fails, fallback to the hardcoded `src/data.json` data so the site never breaks.
+### Behaviour (F3 Fix)
+- The API returns keys with PascalCase (e.g., `Name`, `Title`, `Bio`, `ImageURL` for speakers, and `Time`, `Title`, `Description` for agenda). The frontend must map these exact keys.
+- If `ImageURL` is empty, render a default placeholder image or a styled empty `div` so the card doesn't collapse.

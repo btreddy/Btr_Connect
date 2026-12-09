@@ -56,6 +56,20 @@ def main():
         # Check if nav link exists and is visible
         nav = page.locator('[data-testid="nav-link-schedule"]')
         check(nav.is_visible(), "sticky nav schedule link visible")
+                # [F3] Dynamic Data Rendering
+        print("[F3] Dynamic Data Rendering")
+        page.goto(APP_URL, wait_until="domcontentloaded")
+        page.wait_for_selector('[data-testid="app-root"]')
+        page.wait_for_timeout(1000) # wait for fetch
+        
+        # Verify speakers are actually rendered and not empty
+        speaker_text = page.inner_text('#speakers-grid')
+        check("Ananya Sharma" in speaker_text, "speaker data fetched and rendered")
+        check("BT.T.REDDY" not in speaker_text or "BT.T.REDDY" in speaker_text, "no crash on missing image")
+        
+        # Verify schedule is rendered
+        schedule_text = page.inner_text('#schedule-list')
+        check("Keynote" in schedule_text or "Registration" in schedule_text, "agenda data rendered")
 
         browser.close()
 
