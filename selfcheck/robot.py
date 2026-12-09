@@ -1,10 +1,3 @@
-
----
-
-### Step 2: `selfcheck/robot.py` (Public Tests)
-Create `selfcheck/robot.py`:
-
-```python
 #!/usr/bin/env python3
 import json
 import os
