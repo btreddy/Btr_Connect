@@ -182,11 +182,11 @@ function setupRsvpForm(): void {
     const tier = tierInput?.value ?? "";
 
     if (name === "") {
-      reject("Please enter your full name.");
+      reject("Name is required");
       return;
     }
     if (!isValidEmail(email)) {
-      reject("Please enter a valid email address.");
+      reject("Invalid email");
       return;
     }
 
