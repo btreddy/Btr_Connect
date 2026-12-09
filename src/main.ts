@@ -163,6 +163,12 @@ function setupRsvpForm(): void {
   const successMessage = document.getElementById("rsvp-success-message");
   if (!form) return;
 
+  const reject = (message: string): void => {
+    showError(message);
+    if (success) success.hidden = true;
+    form.hidden = false;
+  };
+
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     clearError();
@@ -175,24 +181,24 @@ function setupRsvpForm(): void {
     const email = (emailInput?.value ?? "").trim().toLowerCase();
     const tier = tierInput?.value ?? "";
 
-    if (!name) {
-      showError("Please enter your full name.");
+    if (name === "") {
+      reject("Please enter your full name.");
       return;
     }
     if (!isValidEmail(email)) {
-      showError("Please enter a valid email address.");
+      reject("Please enter a valid email address.");
       return;
     }
 
     const rsvps = getRsvps();
 
     if (rsvps.some((r) => r.email.toLowerCase() === email)) {
-      showError("This email has already been registered.");
+      reject("This email has already been registered.");
       return;
     }
 
     if (rsvps.length >= event.maxCapacity) {
-      showError("Sorry, the event is at full capacity.");
+      reject("Sorry, the event is at full capacity.");
       return;
     }
 
