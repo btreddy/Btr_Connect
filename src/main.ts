@@ -12,32 +12,17 @@ interface ScheduleItem {
   title: string;
 }
 
-interface Rsvp {
-  name: string;
-  email: string;
-  tier: string;
-  createdAt: string;
+interface RsvpResponse {
+  status?: string;
+  message?: string;
 }
 
-const STORAGE_KEY = "btr_connect_rsvps";
+const RSVP_API_URL =
+  "https://script.google.com/macros/s/AKfycbyAEe2sY3UdN7ivSQN8_3H2rzq8S21KWUGN8OCaG9euvHOY93IT5f0Wc0hodV683Bcl/exec";
 const event = data.event;
 const speakers = data.speakers as Speaker[];
 const schedule = data.schedule as ScheduleItem[];
-
-function getRsvps(): Rsvp[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as Rsvp[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveRsvps(rsvps: Rsvp[]): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(rsvps));
-}
+let remainingCapacity = event.maxCapacity;
 
 function renderSchedule(): void {
   const list = document.getElementById("schedule-list");
@@ -124,8 +109,7 @@ function startCountdown(): void {
 
 function updateCapacity(): void {
   const max = event.maxCapacity;
-  const taken = getRsvps().length;
-  const remaining = Math.max(0, max - taken);
+  const remaining = Math.max(0, remainingCapacity);
 
   const text = document.querySelector<HTMLElement>('[data-testid="ticket-capacity-text"]');
   if (text) {
@@ -163,13 +147,15 @@ function setupRsvpForm(): void {
   const successMessage = document.getElementById("rsvp-success-message");
   if (!form) return;
 
+  const submitButton = form.querySelector<HTMLButtonElement>('[data-testid="btn-submit-rsvp"]');
+
   const reject = (message: string): void => {
     showError(message);
     if (success) success.hidden = true;
     form.hidden = false;
   };
 
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     clearError();
 
@@ -190,30 +176,42 @@ function setupRsvpForm(): void {
       return;
     }
 
-    const rsvps = getRsvps();
-
-    if (rsvps.some((r) => r.email.toLowerCase() === email)) {
-      reject("This email has already been registered.");
-      return;
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "Submitting...";
     }
 
-    if (rsvps.length >= event.maxCapacity) {
-      reject("Sorry, the event is at full capacity.");
-      return;
-    }
+    try {
+      const response = await fetch(RSVP_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ name, email, tier }),
+      });
 
-    rsvps.push({ name, email, tier, createdAt: new Date().toISOString() });
-    saveRsvps(rsvps);
+      const data = (await response.json()) as RsvpResponse;
 
-    updateCapacity();
+      if (data.status === "success") {
+        remainingCapacity = Math.max(0, remainingCapacity - 1);
+        updateCapacity();
 
-    form.hidden = true;
-    if (successMessage) {
-      successMessage.textContent = `Thanks, ${name}! Your ${tier} seat has been reserved. See you in Mumbai.`;
-    }
-    if (success) {
-      success.hidden = false;
-      success.scrollIntoView({ behavior: "smooth", block: "center" });
+        form.hidden = true;
+        if (successMessage) {
+          successMessage.textContent = `Thanks, ${name}! Your ${tier} seat has been reserved. See you in Mumbai.`;
+        }
+        if (success) {
+          success.hidden = false;
+          success.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      } else {
+        reject(data.message ?? "Unable to submit RSVP. Please try again.");
+      }
+    } catch {
+      reject("Network error. Please try again.");
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = "RSVP Now";
+      }
     }
   });
 }
