@@ -2,14 +2,23 @@ import "./style.css";
 import data from "./data.json";
 
 interface Speaker {
-  name: string;
-  title: string;
-  image: string;
+  Name?: string;
+  Title?: string;
+  Bio?: string;
+  ImageURL?: string;
+  name?: string;
+  title?: string;
+  bio?: string;
+  image?: string;
 }
 
 interface ScheduleItem {
-  time: string;
-  title: string;
+  Time?: string;
+  Title?: string;
+  Description?: string;
+  time?: string;
+  title?: string;
+  description?: string;
 }
 
 interface DynamicDataResponse {
@@ -30,24 +39,46 @@ const defaultSpeakers = data.speakers as Speaker[];
 const defaultSchedule = data.schedule as ScheduleItem[];
 let remainingCapacity = event.maxCapacity;
 
+function createImagePlaceholder(): HTMLDivElement {
+  const placeholder = document.createElement("div");
+  placeholder.className = "speaker-card__img speaker-card__img--placeholder";
+  placeholder.setAttribute("aria-hidden", "true");
+  return placeholder;
+}
+
 function renderSchedule(items: ScheduleItem[]): void {
   const list = document.getElementById("schedule-list");
   if (!list) return;
   list.replaceChildren();
   for (const item of items) {
+    const itemTime = (item.Time ?? item.time ?? "").trim();
+    const itemTitle = (item.Title ?? item.title ?? "").trim();
+    const itemDescription = (item.Description ?? item.description ?? "").trim();
+    if (!itemTime && !itemTitle && !itemDescription) continue;
+
     const li = document.createElement("li");
     li.className = "timeline__item";
     li.dataset.testid = "schedule-item";
 
     const time = document.createElement("span");
     time.className = "timeline__time";
-    time.textContent = item.time;
+    time.textContent = itemTime;
 
-    const title = document.createElement("span");
-    title.className = "timeline__title";
-    title.textContent = item.title;
+    const titleBox = document.createElement("div");
+    titleBox.className = "timeline__title";
 
-    li.append(time, title);
+    const titleText = document.createElement("span");
+    titleText.textContent = itemTitle;
+    titleBox.append(titleText);
+
+    if (itemDescription) {
+      const desc = document.createElement("p");
+      desc.className = "timeline__desc";
+      desc.textContent = itemDescription;
+      titleBox.append(desc);
+    }
+
+    li.append(time, titleBox);
     list.appendChild(li);
   }
 }
@@ -56,33 +87,52 @@ function renderSpeakers(items: Speaker[]): void {
   const grid = document.getElementById("speakers-grid");
   if (!grid) return;
   grid.replaceChildren();
-  for (const speaker of items) {
+  for (const item of items) {
+    const speakerName = (item.Name ?? item.name ?? "").trim();
+    const speakerTitle = (item.Title ?? item.title ?? "").trim();
+    const speakerBio = (item.Bio ?? item.bio ?? "").trim();
+    const speakerImage = (item.ImageURL ?? item.image ?? "").trim();
+    if (!speakerName && !speakerTitle && !speakerBio) continue;
+
     const card = document.createElement("article");
     card.className = "speaker-card";
     card.dataset.testid = "speaker-card";
 
-    const img = document.createElement("img");
-    img.className = "speaker-card__img";
-    img.src = speaker.image || "";
-    img.alt = speaker.name;
-    img.loading = "lazy";
-    img.addEventListener("error", () => {
-      img.style.visibility = "hidden";
-    });
+    if (speakerImage) {
+      const img = document.createElement("img");
+      img.className = "speaker-card__img";
+      img.src = speakerImage;
+      img.alt = speakerName;
+      img.loading = "lazy";
+      img.addEventListener("error", () => {
+        img.replaceWith(createImagePlaceholder());
+      });
+      card.append(img);
+    } else {
+      card.append(createImagePlaceholder());
+    }
 
     const body = document.createElement("div");
     body.className = "speaker-card__body";
 
     const name = document.createElement("h3");
     name.className = "speaker-card__name";
-    name.textContent = speaker.name;
+    name.textContent = speakerName;
 
     const title = document.createElement("p");
     title.className = "speaker-card__title";
-    title.textContent = speaker.title;
+    title.textContent = speakerTitle;
 
     body.append(name, title);
-    card.append(img, body);
+
+    if (speakerBio) {
+      const bio = document.createElement("p");
+      bio.className = "speaker-card__bio";
+      bio.textContent = speakerBio;
+      body.append(bio);
+    }
+
+    card.append(body);
     grid.appendChild(card);
   }
 }
