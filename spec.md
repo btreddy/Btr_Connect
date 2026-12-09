@@ -47,3 +47,10 @@ A vibrant, responsive one-page event site for a corporate networking event in In
 ### Must never happen (F2)
 1. Do not save RSVPs to `localStorage` anymore. The Google Sheet is the single source of truth.
 2. Do not use `application/json` as the Content-Type header for the fetch request.
+
+## 7. Feature 3: Dynamic Data Loading
+
+### Behaviour (F3)
+- On page load, the frontend must call a `GET` request to the Google Apps Script URL.
+- Populate the `#speakers` section and `#schedule` section dynamically using this data.
+- If the API call fails, fallback to the hardcoded `src/data.json` data so the site never breaks.
